@@ -1,0 +1,35 @@
+{
+  "name": "visitor-management-api",
+  "version": "1.0.0",
+  "description": "Gate / Visitor Management API in Node & Express for municipalities",
+  "homepage": "https://github.com/Clove-I-T-Pvt-Ltd/visitor-record-management-api#readme",
+  "bugs": {
+    "url": "https://github.com/Clove-I-T-Pvt-Ltd/visitor-record-management-api/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Clove-I-T-Pvt-Ltd/visitor-record-management-api.git"
+  },
+  "license": "ISC",
+  "author": "Shashank Jha",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "dotenvx run -- node src/index.js",
+    "dev": "dotenvx run -- nodemon src/index.js"
+  },
+  "dependencies": {
+    "@dotenvx/dotenvx": "^1.51.1",
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "mongodb": "^7.0.0",
+    "mongoose": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}

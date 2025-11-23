@@ -1,0 +1,48 @@
+import express from "express";
+import helmet from "helmet";
+import compression from "compression";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import rateLimit from "express-rate-limit";
+import { corsOptions } from "./constants/cors.js";
+import {
+  NODE_ENV,
+  BODY_PARSER_LIMIT,
+  COOKIE_SECRET,
+  PORT,
+} from "./constants/env.js";
+import { rateLimitOptions } from "./constants/rate-limit.js";
+import { authRateLimitOptions } from "./constants/rate-limit.js";
+
+const SERVER = express();
+
+SERVER.set("trust proxy", 1);
+SERVER.disable("x-powered-by");
+
+// security headers
+SERVER.use(
+  helmet({
+    contentSecurityPolicy: NODE_ENV === "production" ? undefined : false,
+  })
+);
+
+// CORS
+SERVER.use(cors(corsOptions));
+
+// rate limiting
+SERVER.use(rateLimit(rateLimitOptions));
+SERVER.use("/api/auth", rateLimit(authRateLimitOptions));
+
+// body parser
+SERVER.use(express.json({ limit: BODY_PARSER_LIMIT }));
+SERVER.use(express.urlencoded({ extended: true, limit: BODY_PARSER_LIMIT }));
+
+// cookie parser
+SERVER.use(cookieParser(COOKIE_SECRET));
+
+// compression
+SERVER.use(compression());
+
+SERVER.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
