@@ -13,6 +13,7 @@ import {
 } from "./constants/env.js";
 import { rateLimitOptions } from "./constants/rate-limit.js";
 import { authRateLimitOptions } from "./constants/rate-limit.js";
+import { connectDatabase } from "./config/database.js";
 
 const SERVER = express();
 
@@ -43,6 +44,17 @@ SERVER.use(cookieParser(COOKIE_SECRET));
 // compression
 SERVER.use(compression());
 
-SERVER.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await connectDatabase();
+
+    SERVER.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();

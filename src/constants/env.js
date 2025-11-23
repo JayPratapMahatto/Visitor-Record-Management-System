@@ -12,3 +12,4 @@ export const AUTH_RATE_LIMIT_MAX = parseInt(
   10
 );
 export const BODY_PARSER_LIMIT = parseInt(process.env.BODY_PARSER_LIMIT, 10);
+export const MONGODB_URI = process.env.MONGODB_URI;
