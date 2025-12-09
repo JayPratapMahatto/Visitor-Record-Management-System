@@ -1,0 +1,29 @@
+@baseUrl = http://localhost:3000/api
+@gateId = 69379e6c4970fde9b47be6ee
+
+### Create a new gate
+POST {{baseUrl}}/gates
+Content-Type: application/json
+
+{
+  "name": "Gate 2",
+  "location": "east",
+  "description": "Description 1"
+}
+
+### Get all gates
+GET {{baseUrl}}/gates
+
+### Get a gate by id
+GET {{baseUrl}}/gates/{{gateId}}
+
+### Update a gate
+PATCH {{baseUrl}}/gates/{{gateId}}
+Content-Type: application/json
+
+{
+  "name": "Gate 1"
+}
+
+### Delete a gate
+DELETE {{baseUrl}}/gates/{{gateId}}

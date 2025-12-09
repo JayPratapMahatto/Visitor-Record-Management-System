@@ -14,6 +14,8 @@ import {
 import { rateLimitOptions } from "./constants/rate-limit.js";
 import { authRateLimitOptions } from "./constants/rate-limit.js";
 import { connectDatabase } from "./config/database.js";
+import errorHandlerMiddleware from "./middlewares/error-handler-middleware.js";
+import routes from "./handlers/index.js";
 
 const SERVER = express();
 
@@ -43,6 +45,12 @@ SERVER.use(cookieParser(COOKIE_SECRET));
 
 // compression
 SERVER.use(compression());
+
+// routes
+SERVER.use("/api", routes);
+
+// error handler
+SERVER.use(errorHandlerMiddleware);
 
 const startServer = async () => {
   try {
