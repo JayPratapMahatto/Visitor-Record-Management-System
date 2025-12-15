@@ -4,8 +4,6 @@ import {
   updateVisitorValidator,
 } from "../validators/visitors.js";
 
-import { validationResult } from "express-validator";
-
 import {
   createVisitor,
   deleteVisitor,
@@ -17,10 +15,6 @@ import {
 const router = Router();
 
 router.post("/", createVisitorValidator, async (req, res, next) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
   try {
     const visitor = await createVisitor(req.body);
     res.status(201).json(visitor);

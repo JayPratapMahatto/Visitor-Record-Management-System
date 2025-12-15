@@ -1,5 +1,5 @@
 import NotFoundError from "../errors/not-found-error.js";
-import Visitor from "../models/visitors.js"
+import Visitor from "../models/visitors.js";
 
 export const createVisitor = async (visitorData) => {
   const visitor = await Visitor.create(visitorData);
@@ -7,32 +7,24 @@ export const createVisitor = async (visitorData) => {
 };
 
 export const findAllVisitor = async (query) => {
-  const {
-    page = 1,
-    limit = 10,
-    sortBy = "createdAt",
-    sortOrder = -1,
-    search,
-    ...filters
-  } = query;
+  const { page = 1, limit = 10, sortBy = "createdAt", sortOrder = -1 } = query;
 
-  // Search logic
-  if (search) {
-    filters.$or = [
-      { first_name: { $regex: search, $options: "i" } },
-      { last_name: { $regex: search, $options: "i" } },
-      { address: { $regex: search, $options: "i" } },
-      { visitor_type: { $regex: search, $options: "i" } },
-      { phone: { $regex: search, $options: "i" } },
+  if (query.search) {
+    query.$or = [
+      { first_name: { $regex: query.search, $options: "i" } },
+      { last_name: { $regex: query.search, $options: "i" } },
+      { address: { $regex: query.search, $options: "i" } },
+      { visitor_type: { $regex: query.search, $options: "i" } },
+      { phone: { $regex: query.search, $options: "i" } },
     ];
   }
 
-  const visitors = await Visitor.find(filters)
+  const paginatedResult = await Visitor.find(filters)
     .skip((page - 1) * limit)
-    .limit(Number(limit))
+    .limit(limit)
     .sort({ [sortBy]: sortOrder });
 
-  return visitors;
+  return paginatedResult;
 };
 
 export const findVisitorById = async (id) => {

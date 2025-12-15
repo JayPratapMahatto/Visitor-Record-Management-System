@@ -8,8 +8,11 @@ export const createVisitorValidator = [
     .notEmpty()
     .withMessage("Phone is required")
     .trim()
-    .matches(/^\d{10}$/)
-    .withMessage("Phone number must be exactly 10 digits"),
+    .isLength({ min: 10, max: 10 })
+    .withMessage("Phone number must be exactly 10 digits")
+    .isNumeric()
+    .withMessage("Phone must contain only numbers"),
+
   body("visitor_type")
     .notEmpty()
     .withMessage("Visitor type is required")
