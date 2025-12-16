@@ -19,7 +19,7 @@ export const findAllVisitor = async (query) => {
     ];
   }
 
-  const paginatedResult = await Visitor.find(filters)
+  const paginatedResult = await Visitor.find(query)
     .skip((page - 1) * limit)
     .limit(limit)
     .sort({ [sortBy]: sortOrder });

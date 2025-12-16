@@ -21,9 +21,9 @@ export const createVisitorValidator = [
 ];
 
 export const updateVisitorValidator = [
-  body("first_name").optional().trim,
-  body("last_name").optional().trim,
-  body("address").optional().trim,
-  body("phone").optional().trim,
-  body("visitor_type").optional().trim,
+  body("first_name").optional().trim(),
+  body("last_name").optional().trim(),
+  body("address").optional().trim(),
+  body("phone").optional().trim(),
+  body("visitor_type").optional().trim(),
 ];
