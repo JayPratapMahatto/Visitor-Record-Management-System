@@ -1,5 +1,7 @@
 @baseUrl = http://localhost:3000/api
 @gateId = 69379e6c4970fde9b47be6ee
+@visitorId = 6940d74d55e11eb997eb9f91
+
 
 ### Create a new gate
 POST {{baseUrl}}/gates
@@ -27,3 +29,31 @@ Content-Type: application/json
 
 ### Delete a gate
 DELETE {{baseUrl}}/gates/{{gateId}}
+
+
+### Create a new visitor
+POST {{baseUrl}}/visitors
+Content-Type: application/json
+
+{
+  "first_name": "visitor 1",
+  "last_name": "visit",
+  "address": "brt-12",
+  "phone": "38387",
+  "visitor_type": "OTHER"
+}
+
+### Get all visitors
+GET {{baseUrl}}/visitors
+
+### Update a visitor
+PATCH {{baseUrl}}/visitors/{{visitorId}}
+Content-Type: application/json
+
+{
+  "first_name": "visitor 10",
+  "address": "singhadi"
+}
+
+### Delete a visitor
+DELETE {{baseUrl}}/visitors/{{visitorId}}
