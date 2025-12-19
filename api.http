@@ -1,59 +1,54 @@
 @baseUrl = http://localhost:3000/api
-@gateId = 69379e6c4970fde9b47be6ee
-@visitorId = 6940d74d55e11eb997eb9f91
+@departmentId = 6940daf4bcc30861ee855d8f
+@preapprovedId1 = 6944022a5e029d6017602842
+@preapprovedId2 = 6944022a5e029d6017602843
 
-
-### Create a new gate
-POST {{baseUrl}}/gates
+### Create a new preapproved request
+POST {{baseUrl}}/preapproved-requests
 Content-Type: application/json
 
 {
-  "name": "Gate 2",
-  "location": "east",
-  "description": "Description 1"
+  "visitorName": "Ram Sharma",
+  "phone": "9800000000",
+  "department": "{{departmentId}}",
+  "purpose": "Office Meeting",
+  "validFrom": "2025-12-20T09:00:00.000Z",
+  "validTo": "2025-12-20T17:00:00.000Z"
 }
 
-### Get all gates
-GET {{baseUrl}}/gates
-
-### Get a gate by id
-GET {{baseUrl}}/gates/{{gateId}}
-
-### Update a gate
-PATCH {{baseUrl}}/gates/{{gateId}}
+### Create another preapproved request
+POST {{baseUrl}}/preapproved-requests
 Content-Type: application/json
 
 {
-  "name": "Gate 1"
+  "visitorName": "Sita Koirala",
+  "phone": "9812345678",
+  "department": "{{departmentId}}",
+  "purpose": "Document Submission",
+  "validFrom": "2025-12-21T10:00:00.000Z",
+  "validTo": "2025-12-21T15:00:00.000Z"
 }
 
-### Delete a gate
-DELETE {{baseUrl}}/gates/{{gateId}}
+### Get all preapproved requests
+GET {{baseUrl}}/preapproved-requests
 
+### Get a single preapproved request by ID
+GET {{baseUrl}}/preapproved-requests/{{preapprovedId1}}
 
-### Create a new visitor
-POST {{baseUrl}}/visitors
+### Update status of a preapproved request
+PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId1}}/status
 Content-Type: application/json
 
 {
-  "first_name": "visitor 1",
-  "last_name": "visit",
-  "address": "brt-12",
-  "phone": "38387",
-  "visitor_type": "OTHER"
+  "status": "CONFIRMED",
+  "remarks": "Approved by Admin"
 }
 
-### Get all visitors
-GET {{baseUrl}}/visitors
-
-### Update a visitor
-PATCH {{baseUrl}}/visitors/{{visitorId}}
+### Update status of another preapproved request
+PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId2}}/status
 Content-Type: application/json
 
 {
-  "first_name": "visitor 10",
-  "address": "singhadi"
+  "status": "REJECTED",
+  "remarks": "Not allowed/insufficient details"
 }
-
-### Delete a visitor
-DELETE {{baseUrl}}/visitors/{{visitorId}}
