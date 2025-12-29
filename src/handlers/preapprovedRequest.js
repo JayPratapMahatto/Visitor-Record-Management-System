@@ -8,9 +8,7 @@ import { validate } from "../middlewares/validate.js";
 
 const router = Router();
 
-/**
- * CREATE preapproved request
- */
+
 router.post(
   "/",
   createPreapprovedValidator,
@@ -28,9 +26,6 @@ router.post(
   }
 );
 
-/**
- * GET all preapproved requests
- */
 router.get("/", async (req, res, next) => {
   try {
     const data = await service.getAll();
@@ -40,9 +35,6 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-/**
- * GET single preapproved request
- */
 router.get("/:id", async (req, res, next) => {
   try {
     const data = await service.getById(req.params.id);
@@ -55,9 +47,6 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
-/**
- * UPDATE status (pending → approved / rejected / verified etc)
- */
 router.patch(
   "/:id/status",
   updateStatusValidator,
