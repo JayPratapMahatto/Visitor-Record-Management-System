@@ -1,10 +1,24 @@
 @baseUrl = http://localhost:3000/api
-@departmentId = 6940daf4bcc30861ee855d8f
-@preapprovedId1 = 6944022a5e029d6017602842
-@preapprovedId2 = 6944022a5e029d6017602843
 
-### Create a new preapproved request
+# =========================
+# TOKENS (replace with real JWTs)
+# =========================
+@userToken = REPLACE_USER_JWT_TOKEN
+@adminToken = REPLACE_ADMIN_JWT_TOKEN
+
+# =========================
+# IDS (replace with real IDs)
+# =========================
+@departmentId = REPLACE_DEPARTMENT_ID
+@preapprovedId = REPLACE_PREAPPROVED_REQUEST_ID
+
+
+### =================================================
+### 1️⃣ CREATE Preapproved Request
+### ACCESS: USER / GATE_OPERATOR
+### =================================================
 POST {{baseUrl}}/preapproved-requests
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
@@ -12,31 +26,33 @@ Content-Type: application/json
   "phone": "9800000000",
   "department": "{{departmentId}}",
   "purpose": "Office Meeting",
-  "validFrom": "2025-12-20T09:00:00.000Z",
-  "validTo": "2025-12-20T17:00:00.000Z"
+  "validFrom": "2026-01-20T09:00:00.000Z",
+  "validTo": "2026-01-20T17:00:00.000Z"
 }
 
-### Create another preapproved request
-POST {{baseUrl}}/preapproved-requests
-Content-Type: application/json
 
-{
-  "visitorName": "Sita Koirala",
-  "phone": "9812345678",
-  "department": "{{departmentId}}",
-  "purpose": "Document Submission",
-  "validFrom": "2025-12-21T10:00:00.000Z",
-  "validTo": "2025-12-21T15:00:00.000Z"
-}
-
-### Get all preapproved requests
+### =================================================
+### 2️⃣ GET All Preapproved Requests
+### ACCESS: ADMIN / SECURITY_SUPERVISOR
+### =================================================
 GET {{baseUrl}}/preapproved-requests
+Authorization: Bearer {{adminToken}}
 
-### Get a single preapproved request by ID
-GET {{baseUrl}}/preapproved-requests/{{preapprovedId1}}
 
-### Update status of a preapproved request
-PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId1}}/status
+### =================================================
+### 3️⃣ GET Preapproved Request By ID
+### ACCESS: ADMIN / SECURITY_SUPERVISOR
+### =================================================
+GET {{baseUrl}}/preapproved-requests/{{preapprovedId}}
+Authorization: Bearer {{adminToken}}
+
+
+### =================================================
+### 4️⃣ APPROVE / CONFIRM Preapproved Request
+### ACCESS: ADMIN
+### =================================================
+PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId}}/status
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
@@ -44,11 +60,16 @@ Content-Type: application/json
   "remarks": "Approved by Admin"
 }
 
-### Update status of another preapproved request
-PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId2}}/status
+
+### =================================================
+### 5️⃣ REJECT Preapproved Request
+### ACCESS: ADMIN
+### =================================================
+PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId}}/status
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
   "status": "REJECTED",
-  "remarks": "Not allowed/insufficient details"
+  "remarks": "Insufficient documents"
 }

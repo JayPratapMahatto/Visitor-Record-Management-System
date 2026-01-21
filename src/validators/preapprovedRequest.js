@@ -12,6 +12,7 @@ export const updateStatusValidator = [
   param("id").isMongoId(),
   body("status").isIn(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]),
 ];
+
 export const deleteValidator = [
   param("id").isMongoId().withMessage("Invalid request ID"),
 ];
