@@ -4,17 +4,11 @@ import UserRole from "../models/userRole.js";
 import Role from "../models/role.js";
 import { generateToken } from "../middlewares/auth.js";
 
-/**
- * CREATE USER
- * All newly created users get default VISITOR role
- * Works on standalone MongoDB (no transactions required)
- */
+
 export const createUser = async (data) => {
-  // 1️⃣ Create user
   const user = new User(data);
   await user.save();
 
-  // 2️⃣ Assign default role VISITOR
   const visitorRole = await Role.findOne({ code: "VISITOR" });
   if (visitorRole) {
     const userRole = new UserRole({
@@ -24,15 +18,12 @@ export const createUser = async (data) => {
     await userRole.save();
   }
 
-  // 3️⃣ Return user object without password
   const userObj = user.toObject();
   delete userObj.password;
 
   return userObj;
 };
-/**
- * Get user by ID with roles
- */
+
 export const getUserById = async (id) => {
   const user = await User.findById(id)
     .select("-password")
@@ -47,9 +38,7 @@ export const getUserById = async (id) => {
   return userObj;
 };
 
-/**
- * Get all users with roles
- */
+
 export const getAllUsers = async () => {
   const users = await User.find().select("-password").populate("department", "name_en name_np");
 
@@ -66,9 +55,7 @@ export const getAllUsers = async () => {
   return usersWithRoles;
 };
 
-/**
- * DELETE USER
- */
+
 export const deleteUserById = async (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new Error("Invalid user ID");
@@ -78,9 +65,6 @@ export const deleteUserById = async (id) => {
   return user;
 };
 
-/**
- * LOGIN USER with JWT
- */
 export const loginUser = async (email, password) => {
   const user = await User.findOne({ email }).populate("department", "name_en name_np");
   if (!user) return null;
@@ -94,7 +78,7 @@ export const loginUser = async (email, password) => {
   const userObj = user.toObject();
   userObj.roles = roles;
 
-  // Generate JWT
+  
   const token = generateToken(userObj);
 
   return { ...userObj, token };

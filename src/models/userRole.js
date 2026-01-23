@@ -18,7 +18,7 @@ const userRoleSchema = new Schema(
   }
 );
 
-// prevent duplicate role assignment
+
 userRoleSchema.index({ user: 1, role: 1 }, { unique: true });
 
 const UserRole = model("UserRole", userRoleSchema);

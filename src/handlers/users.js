@@ -5,19 +5,14 @@ import {
   loginValidator,
   userIdValidator,
 } from "../validators/user.js";
-import { validate } from "../middlewares/validate.js";
 import { authenticateJWT } from "../middlewares/auth.js";
 import { authorizeRoles } from "../middlewares/authorize.js";
-
+import { validate } from "../middlewares/validate.js";
 const router = Router();
 
-/**
- * REGISTER USER (PUBLIC)
- */
 router.post(
   "/",
-  createUserValidator,
-  validate,
+  createUserValidator,validate,
   async (req, res, next) => {
     try {
       const user = await service.createUser(req.body);
@@ -28,10 +23,7 @@ router.post(
   }
 );
 
-/**
- * LOGIN (PUBLIC)
- */
-router.post("/login", loginValidator, validate, async (req, res, next) => {
+router.post("/login", loginValidator,validate, async (req, res, next) => {
   try {
     const { email, password } = req.body;
     const user = await service.loginUser(email, password);
@@ -63,9 +55,6 @@ router.post("/login", loginValidator, validate, async (req, res, next) => {
   }
 });
 
-/**
- * GET ALL USERS (ADMIN / SUPER_ADMIN)
- */
 router.get(
   "/",
   authenticateJWT,
@@ -80,19 +69,15 @@ router.get(
   }
 );
 
-/**
- * GET USER BY ID (SELF or ADMIN)
- */
 router.get(
   "/:id",
   authenticateJWT,
   userIdValidator,
-  validate,
   async (req, res, next) => {
     try {
       const isSelf = req.user.id === req.params.id;
       const isAdmin = req.user.roles?.some((r) =>
-        ["SUPER_ADMIN", "ADMIN","DEPARTMENT_OFFICER","SECURITY_SUPERVISOR","SECURITY_SUPERVISOR"].includes(r)
+        ["SUPER_ADMIN", "ADMIN","DEPARTMENT_OFFICER","SECURITY_SUPERVISOR","GATE_OPERATOR"].includes(r)
       );
 
       if (!isSelf && !isAdmin) {
@@ -116,15 +101,11 @@ router.get(
   }
 );
 
-/**
- * DELETE USER (ADMIN / SUPER_ADMIN)
- */
 router.delete(
   "/:id",
   authenticateJWT,
   authorizeRoles("SUPER_ADMIN", "ADMIN"),
   userIdValidator,
-  validate,
   async (req, res, next) => {
     try {
       const deletedUser = await service.deleteUserById(req.params.id);

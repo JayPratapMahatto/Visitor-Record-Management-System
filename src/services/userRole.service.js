@@ -5,7 +5,7 @@ export const assignRoleToUser = async (userId, roleCode) => {
   const role = await Role.findOne({ code: roleCode });
   if (!role) throw new Error("Role not found");
 
-  // Create role assignment, ignore duplicates
+
   try {
     return await UserRole.create({ user: userId, role: role._id });
   } catch (err) {

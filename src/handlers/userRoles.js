@@ -1,25 +1,20 @@
 import { Router } from "express";
 import * as service from "../services/userRole.service.js";
 import { assignRoleValidator } from "../validators/userRole.js";
-import { validate } from "../middlewares/validate.js";
 import { authenticateJWT } from "../middlewares/auth.js";
 import { authorizeRoles } from "../middlewares/authorize.js";
+import { validate } from "../middlewares/validate.js";
 
 const router = Router();
 
-/**
- * Assign one or more roles to a user
- * ACCESS: SUPER_ADMIN, ADMIN
- */
 router.post(
   "/assign",
   authenticateJWT,
   authorizeRoles("SUPER_ADMIN", "ADMIN"),
-  assignRoleValidator,
-  validate,
+  assignRoleValidator,validate,
   async (req, res, next) => {
     try {
-      const { userId, roles } = req.body; // roles = array of role codes
+      const { userId, roles } = req.body; 
       const assignedRoles = [];
 
       for (const roleCode of roles) {
@@ -31,7 +26,7 @@ router.post(
             data,
           });
         } catch (err) {
-          // skip duplicate role or invalid role
+          
           assignedRoles.push({
             role: roleCode,
             status: "skipped",
@@ -51,10 +46,6 @@ router.post(
   }
 );
 
-/**
- * Get roles of a user
- * ACCESS: Authenticated users
- */
 router.get(
   "/:userId",
   authenticateJWT,

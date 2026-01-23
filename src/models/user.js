@@ -54,20 +54,15 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-//////////////////////////////////////////////////
-// PASSWORD HASH (IMPORTANT FIX HERE)
-//////////////////////////////////////////////////
 userSchema.pre("save", async function () {
-  // only hash if password is new or modified
+  
   if (!this.isModified("password")) return;
 
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-//////////////////////////////////////////////////
-// PASSWORD COMPARE METHOD
-//////////////////////////////////////////////////
+
 userSchema.methods.comparePassword = function (plainPassword) {
   return bcrypt.compare(plainPassword, this.password);
 };
