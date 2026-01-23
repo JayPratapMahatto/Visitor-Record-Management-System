@@ -1,75 +1,72 @@
-@baseUrl = http://localhost:3000/api
+##################################################
+# VISITOR DOCUMENTS
+##################################################
 
-# =========================
-# TOKENS (replace with real JWTs)
-# =========================
-@userToken = REPLACE_USER_JWT_TOKEN
-@adminToken = REPLACE_ADMIN_JWT_TOKEN
-
-# =========================
-# IDS (replace with real IDs)
-# =========================
-@departmentId = REPLACE_DEPARTMENT_ID
-@preapprovedId = REPLACE_PREAPPROVED_REQUEST_ID
-
-
-### =================================================
-### 1️⃣ CREATE Preapproved Request
-### ACCESS: USER / GATE_OPERATOR
-### =================================================
-POST {{baseUrl}}/preapproved-requests
-Authorization: Bearer {{userToken}}
+### Create Visitor Document
+POST http://localhost:3000/api/identity/documents
+Authorization: Bearer <YOUR_JWT_TOKEN>
 Content-Type: application/json
 
 {
-  "visitorName": "Ram Sharma",
-  "phone": "9800000000",
-  "department": "{{departmentId}}",
-  "purpose": "Office Meeting",
-  "validFrom": "2026-01-20T09:00:00.000Z",
-  "validTo": "2026-01-20T17:00:00.000Z"
+  "visitor": "6954ea954a00c5dfd4c29446",
+  "document_type": "CITIZENSHIP",
+  "document_number": "1234567890",
+  "verified": true
 }
 
+### Get All Visitor Documents
+GET http://localhost:3000/api/identity/documents
+Authorization: Bearer <YOUR_JWT_TOKEN>
 
-### =================================================
-### 2️⃣ GET All Preapproved Requests
-### ACCESS: ADMIN / SECURITY_SUPERVISOR
-### =================================================
-GET {{baseUrl}}/preapproved-requests
-Authorization: Bearer {{adminToken}}
+### Get Visitor Document by ID
+GET http://localhost:3000/api/identity/documents/6972cf9b10ff20725c336c5e
+Authorization: Bearer <YOUR_JWT_TOKEN>
 
-
-### =================================================
-### 3️⃣ GET Preapproved Request By ID
-### ACCESS: ADMIN / SECURITY_SUPERVISOR
-### =================================================
-GET {{baseUrl}}/preapproved-requests/{{preapprovedId}}
-Authorization: Bearer {{adminToken}}
-
-
-### =================================================
-### 4️⃣ APPROVE / CONFIRM Preapproved Request
-### ACCESS: ADMIN
-### =================================================
-PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId}}/status
-Authorization: Bearer {{adminToken}}
+### Update Visitor Document
+PATCH http://localhost:3000/api/identity/documents/6972cf9b10ff20725c336c5e
+Authorization: Bearer <YOUR_JWT_TOKEN>
 Content-Type: application/json
 
 {
-  "status": "CONFIRMED",
-  "remarks": "Approved by Admin"
+  "verified": false
 }
 
+### Delete Visitor Document
+DELETE http://localhost:3000/api/identity/documents/6972cf9b10ff20725c336c5e
+Authorization: Bearer <YOUR_JWT_TOKEN>
 
-### =================================================
-### 5️⃣ REJECT Preapproved Request
-### ACCESS: ADMIN
-### =================================================
-PATCH {{baseUrl}}/preapproved-requests/{{preapprovedId}}/status
-Authorization: Bearer {{adminToken}}
+
+##################################################
+# WATCHLIST
+##################################################
+
+### Create Watchlist Entry
+POST http://localhost:3000/api/identity/watchlist
+Authorization: Bearer <YOUR_JWT_TOKEN>
 Content-Type: application/json
 
 {
-  "status": "REJECTED",
-  "remarks": "Insufficient documents"
+  "full_name": "John Doe",
+  "citizenship_no": "1234567890"
 }
+
+### Get All Watchlist Entries
+GET http://localhost:3000/api/identity/watchlist
+Authorization: Bearer <YOUR_JWT_TOKEN>
+
+### Get Watchlist Entry by ID
+GET http://localhost:3000/api/identity/watchlist/6972cf9b10ff20725c336c5e
+Authorization: Bearer <YOUR_JWT_TOKEN>
+
+### Update Watchlist Entry
+PATCH http://localhost:3000/api/identity/watchlist/6972cf9b10ff20725c336c5e
+Authorization: Bearer <YOUR_JWT_TOKEN>
+Content-Type: application/json
+
+{
+  "is_active": false
+}
+
+### Delete Watchlist Entry
+DELETE http://localhost:3000/api/identity/watchlist/6972cf9b10ff20725c336c5e
+Authorization: Bearer <YOUR_JWT_TOKEN>
