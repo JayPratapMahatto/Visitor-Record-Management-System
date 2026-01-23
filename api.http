@@ -1,169 +1,31 @@
-##############################################
-# VARIABLES
-##############################################
-
-@BASE_URL = http://localhost:3000
-@JWT_TOKEN = {{JWT_TOKEN}}
-@ADMIN_JWT = {{ADMIN_JWT}}
-@USER_ID = {{USER_ID}}
-@ROLE_ID = {{ROLE_ID}}
-@DEPARTMENT_ID = {{DEPARTMENT_ID}}
-
-##############################################
-# Roles APIs (ADMIN ONLY)
-##############################################
-
-### 1️⃣ Create SUPER ADMIN Role
-POST {{BASE_URL}}/api/roles
+### 1️⃣ CREATE VISIT
+POST http://localhost:3000/api/visits
 Content-Type: application/json
-Authorization: Bearer {{ADMIN_JWT}}
+Authorization: Bearer <GATE_OPERATOR_TOKEN>
 
 {
-  "name": "Super Admin",
-  "code": "SUPER_ADMIN"
+  "visitor": "<VISITOR_ID>",
+  "department": "<DEPARTMENT_ID>",
+  "purpose": "Meeting with officer",
+  "gate": "<GATE_ID>"
 }
 
-###
+### 2️⃣ GET ALL VISITS (ADMIN / SECURITY_SUPERVISOR)
+GET http://localhost:3000/api/visits
+Authorization: Bearer <ADMIN_TOKEN>
 
-### 2️⃣ Create ADMIN Role
-POST {{BASE_URL}}/api/roles
-Content-Type: application/json
-Authorization: Bearer {{ADMIN_JWT}}
+### 3️⃣ CHECK-IN VISIT
+PATCH http://localhost:3000/api/visits/<VISIT_ID>/check-in
+Authorization: Bearer <GATE_OPERATOR_TOKEN>
 
-{
-  "name": "Admin",
-  "code": "ADMIN"
-}
+### 4️⃣ GET ACTIVE VISITS
+GET http://localhost:3000/api/visits/active
+Authorization: Bearer <ADMIN_TOKEN>
 
-###
+### 5️⃣ CHECK-OUT VISIT
+PATCH http://localhost:3000/api/visits/<VISIT_ID>/check-out
+Authorization: Bearer <GATE_OPERATOR_TOKEN>
 
-### 3️⃣ Create GATE OPERATOR Role
-POST {{BASE_URL}}/api/roles
-Content-Type: application/json
-Authorization: Bearer {{ADMIN_JWT}}
-
-{
-  "name": "Gate Operator",
-  "code": "GATE_OPERATOR"
-}
-
-###
-
-### 4️⃣ Create DEPARTMENT OFFICER Role
-POST {{BASE_URL}}/api/roles
-Content-Type: application/json
-Authorization: Bearer {{ADMIN_JWT}}
-
-{
-  "name": "Department Officer",
-  "code": "DEPARTMENT_OFFICER"
-}
-
-###
-
-### 5️⃣ Create SECURITY SUPERVISOR Role
-POST {{BASE_URL}}/api/roles
-Content-Type: application/json
-Authorization: Bearer {{ADMIN_JWT}}
-
-{
-  "name": "Security Supervisor",
-  "code": "SECURITY_SUPERVISOR"
-}
-
-###
-
-### 6️⃣ Get all roles (Any authenticated user)
-GET {{BASE_URL}}/api/roles
-Authorization: Bearer {{JWT_TOKEN}}
-
-###
-
-### 7️⃣ Get role by ID
-GET {{BASE_URL}}/api/roles/{{ROLE_ID}}
-Authorization: Bearer {{JWT_TOKEN}}
-
-###
-
-### 8️⃣ Delete role by ID (Admin only)
-DELETE {{BASE_URL}}/api/roles/{{ROLE_ID}}
-Authorization: Bearer {{ADMIN_JWT}}
-
-###
-
-##############################################
-# Users APIs
-##############################################
-
-### 1️⃣ Create User (ADMIN ONLY)
-POST {{BASE_URL}}/api/users
-Content-Type: application/json
-Authorization: Bearer {{ADMIN_JWT}}
-
-{
-  "name": "Jay Mahatto",
-  "email": "jay12@gmail.com",
-  "username": "jay12",
-  "password": "password123",
-  "phone": "9800000000",
-  "department": "{{DEPARTMENT_ID}}",
-  "locale": "en"
-}
-
-###
-
-### 2️⃣ Login User
-POST {{BASE_URL}}/api/users/login
-Content-Type: application/json
-
-{
-  "email": "jay12@gmail.com",
-  "password": "password123"
-}
-
-###
-
-### 3️⃣ Get all users (ADMIN ONLY)
-GET {{BASE_URL}}/api/users
-Authorization: Bearer {{ADMIN_JWT}}
-
-###
-
-### 4️⃣ Get user by ID (ADMIN or SELF)
-GET {{BASE_URL}}/api/users/{{USER_ID}}
-Authorization: Bearer {{JWT_TOKEN}}
-
-###
-
-### 5️⃣ Delete user by ID (ADMIN ONLY)
-DELETE {{BASE_URL}}/api/users/{{USER_ID}}
-Authorization: Bearer {{ADMIN_JWT}}
-
-###
-
-##############################################
-# User Roles APIs (ADMIN ONLY)
-##############################################
-
-### 1️⃣ Assign roles to user
-POST {{BASE_URL}}/api/user-roles/assign
-Content-Type: application/json
-Authorization: Bearer {{ADMIN_JWT}}
-
-{
-  "userId": "{{USER_ID}}",
-  "roles": [
-    "SUPER_ADMIN",
-    "ADMIN",
-    "DEPARTMENT_OFFICER",
-    "SECURITY_SUPERVISOR"
-  ]
-}
-
-###
-
-### 2️⃣ Get roles of a user (ADMIN or SELF)
-GET {{BASE_URL}}/api/user-roles/{{USER_ID}}
-Authorization: Bearer {{JWT_TOKEN}}
-
-###  teso bhaye yeti gareko maile thik xa ni process
+### 6️⃣ GET VISIT BY ID
+GET http://localhost:3000/api/visits/<VISIT_ID>
+Authorization: Bearer <ADMIN_TOKEN>
