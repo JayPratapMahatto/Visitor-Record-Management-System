@@ -1,72 +1,169 @@
-##################################################
-# VISITOR DOCUMENTS
-##################################################
+##############################################
+# VARIABLES
+##############################################
 
-### Create Visitor Document
-POST http://localhost:3000/api/identity/documents
-Authorization: Bearer <YOUR_JWT_TOKEN>
+@BASE_URL = http://localhost:3000
+@JWT_TOKEN = {{JWT_TOKEN}}
+@ADMIN_JWT = {{ADMIN_JWT}}
+@USER_ID = {{USER_ID}}
+@ROLE_ID = {{ROLE_ID}}
+@DEPARTMENT_ID = {{DEPARTMENT_ID}}
+
+##############################################
+# Roles APIs (ADMIN ONLY)
+##############################################
+
+### 1️⃣ Create SUPER ADMIN Role
+POST {{BASE_URL}}/api/roles
+Content-Type: application/json
+Authorization: Bearer {{ADMIN_JWT}}
+
+{
+  "name": "Super Admin",
+  "code": "SUPER_ADMIN"
+}
+
+###
+
+### 2️⃣ Create ADMIN Role
+POST {{BASE_URL}}/api/roles
+Content-Type: application/json
+Authorization: Bearer {{ADMIN_JWT}}
+
+{
+  "name": "Admin",
+  "code": "ADMIN"
+}
+
+###
+
+### 3️⃣ Create GATE OPERATOR Role
+POST {{BASE_URL}}/api/roles
+Content-Type: application/json
+Authorization: Bearer {{ADMIN_JWT}}
+
+{
+  "name": "Gate Operator",
+  "code": "GATE_OPERATOR"
+}
+
+###
+
+### 4️⃣ Create DEPARTMENT OFFICER Role
+POST {{BASE_URL}}/api/roles
+Content-Type: application/json
+Authorization: Bearer {{ADMIN_JWT}}
+
+{
+  "name": "Department Officer",
+  "code": "DEPARTMENT_OFFICER"
+}
+
+###
+
+### 5️⃣ Create SECURITY SUPERVISOR Role
+POST {{BASE_URL}}/api/roles
+Content-Type: application/json
+Authorization: Bearer {{ADMIN_JWT}}
+
+{
+  "name": "Security Supervisor",
+  "code": "SECURITY_SUPERVISOR"
+}
+
+###
+
+### 6️⃣ Get all roles (Any authenticated user)
+GET {{BASE_URL}}/api/roles
+Authorization: Bearer {{JWT_TOKEN}}
+
+###
+
+### 7️⃣ Get role by ID
+GET {{BASE_URL}}/api/roles/{{ROLE_ID}}
+Authorization: Bearer {{JWT_TOKEN}}
+
+###
+
+### 8️⃣ Delete role by ID (Admin only)
+DELETE {{BASE_URL}}/api/roles/{{ROLE_ID}}
+Authorization: Bearer {{ADMIN_JWT}}
+
+###
+
+##############################################
+# Users APIs
+##############################################
+
+### 1️⃣ Create User (ADMIN ONLY)
+POST {{BASE_URL}}/api/users
+Content-Type: application/json
+Authorization: Bearer {{ADMIN_JWT}}
+
+{
+  "name": "Jay Mahatto",
+  "email": "jay12@gmail.com",
+  "username": "jay12",
+  "password": "password123",
+  "phone": "9800000000",
+  "department": "{{DEPARTMENT_ID}}",
+  "locale": "en"
+}
+
+###
+
+### 2️⃣ Login User
+POST {{BASE_URL}}/api/users/login
 Content-Type: application/json
 
 {
-  "visitor": "6954ea954a00c5dfd4c29446",
-  "document_type": "CITIZENSHIP",
-  "document_number": "1234567890",
-  "verified": true
+  "email": "jay12@gmail.com",
+  "password": "password123"
 }
 
-### Get All Visitor Documents
-GET http://localhost:3000/api/identity/documents
-Authorization: Bearer <YOUR_JWT_TOKEN>
+###
 
-### Get Visitor Document by ID
-GET http://localhost:3000/api/identity/documents/6972cf9b10ff20725c336c5e
-Authorization: Bearer <YOUR_JWT_TOKEN>
+### 3️⃣ Get all users (ADMIN ONLY)
+GET {{BASE_URL}}/api/users
+Authorization: Bearer {{ADMIN_JWT}}
 
-### Update Visitor Document
-PATCH http://localhost:3000/api/identity/documents/6972cf9b10ff20725c336c5e
-Authorization: Bearer <YOUR_JWT_TOKEN>
+###
+
+### 4️⃣ Get user by ID (ADMIN or SELF)
+GET {{BASE_URL}}/api/users/{{USER_ID}}
+Authorization: Bearer {{JWT_TOKEN}}
+
+###
+
+### 5️⃣ Delete user by ID (ADMIN ONLY)
+DELETE {{BASE_URL}}/api/users/{{USER_ID}}
+Authorization: Bearer {{ADMIN_JWT}}
+
+###
+
+##############################################
+# User Roles APIs (ADMIN ONLY)
+##############################################
+
+### 1️⃣ Assign roles to user
+POST {{BASE_URL}}/api/user-roles/assign
 Content-Type: application/json
+Authorization: Bearer {{ADMIN_JWT}}
 
 {
-  "verified": false
+  "userId": "{{USER_ID}}",
+  "roles": [
+    "SUPER_ADMIN",
+    "ADMIN",
+    "DEPARTMENT_OFFICER",
+    "SECURITY_SUPERVISOR"
+  ]
 }
 
-### Delete Visitor Document
-DELETE http://localhost:3000/api/identity/documents/6972cf9b10ff20725c336c5e
-Authorization: Bearer <YOUR_JWT_TOKEN>
+###
 
+### 2️⃣ Get roles of a user (ADMIN or SELF)
+GET {{BASE_URL}}/api/user-roles/{{USER_ID}}
+Authorization: Bearer {{JWT_TOKEN}}
 
-##################################################
-# WATCHLIST
-##################################################
-
-### Create Watchlist Entry
-POST http://localhost:3000/api/identity/watchlist
-Authorization: Bearer <YOUR_JWT_TOKEN>
-Content-Type: application/json
-
-{
-  "full_name": "John Doe",
-  "citizenship_no": "1234567890"
-}
-
-### Get All Watchlist Entries
-GET http://localhost:3000/api/identity/watchlist
-Authorization: Bearer <YOUR_JWT_TOKEN>
-
-### Get Watchlist Entry by ID
-GET http://localhost:3000/api/identity/watchlist/6972cf9b10ff20725c336c5e
-Authorization: Bearer <YOUR_JWT_TOKEN>
-
-### Update Watchlist Entry
-PATCH http://localhost:3000/api/identity/watchlist/6972cf9b10ff20725c336c5e
-Authorization: Bearer <YOUR_JWT_TOKEN>
-Content-Type: application/json
-
-{
-  "is_active": false
-}
-
-### Delete Watchlist Entry
-DELETE http://localhost:3000/api/identity/watchlist/6972cf9b10ff20725c336c5e
-Authorization: Bearer <YOUR_JWT_TOKEN>
+###  teso bhaye yeti gareko maile thik xa ni process
