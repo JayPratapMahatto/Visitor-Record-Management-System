@@ -6,21 +6,18 @@ import {
   createWatchlistValidator,
   updateWatchlistValidator,
 } from "../validators/identity.js";
+import { validate } from "../middlewares/validate.js";
 import { authenticateJWT } from "../middlewares/auth.js";
 import { authorizeRoles } from "../middlewares/authorize.js";
 
 const router = Router();
 
-//////////////////////////////////////////////////
-// VISITOR DOCUMENTS
-//////////////////////////////////////////////////
-
-// Create Visitor Document
 router.post(
   "/documents",
   authenticateJWT,
   authorizeRoles("ADMIN", "DEPARTMENT_OFFICER"),
   createDocumentValidator,
+  validate,
   async (req, res, next) => {
     try {
       const data = await service.createDocument({
@@ -34,7 +31,7 @@ router.post(
   }
 );
 
-// Get All Visitor Documents
+
 router.get(
   "/documents",
   authenticateJWT,
@@ -49,7 +46,6 @@ router.get(
   }
 );
 
-// Get Visitor Document by ID
 router.get("/documents/:id", authenticateJWT, async (req, res, next) => {
   try {
     const data = await service.getDocumentById(req.params.id);
@@ -61,12 +57,13 @@ router.get("/documents/:id", authenticateJWT, async (req, res, next) => {
   }
 });
 
-// Update Visitor Document
+
 router.patch(
   "/documents/:id",
   authenticateJWT,
   authorizeRoles("ADMIN", "DEPARTMENT_OFFICER"),
   updateDocumentValidator,
+  validate,
   async (req, res, next) => {
     try {
       const updated = await service.updateDocument(req.params.id, req.body);
@@ -79,7 +76,6 @@ router.patch(
   }
 );
 
-// Delete Visitor Document
 router.delete(
   "/documents/:id",
   authenticateJWT,
@@ -99,16 +95,13 @@ router.delete(
   }
 );
 
-//////////////////////////////////////////////////
-// WATCHLIST
-//////////////////////////////////////////////////
 
-// Create Watchlist Entry
 router.post(
   "/watchlist",
   authenticateJWT,
   authorizeRoles("ADMIN", "SECURITY_SUPERVISOR"),
   createWatchlistValidator,
+  validate,
   async (req, res, next) => {
     try {
       const data = await service.createWatchlist({
@@ -122,7 +115,6 @@ router.post(
   }
 );
 
-// Get All Watchlist Entries
 router.get(
   "/watchlist",
   authenticateJWT,
@@ -137,7 +129,6 @@ router.get(
   }
 );
 
-// Get Watchlist Entry by ID
 router.get("/watchlist/:id", authenticateJWT, async (req, res, next) => {
   try {
     const data = await service.getWatchlistById(req.params.id);
@@ -149,12 +140,12 @@ router.get("/watchlist/:id", authenticateJWT, async (req, res, next) => {
   }
 });
 
-// Update Watchlist Entry
 router.patch(
   "/watchlist/:id",
   authenticateJWT,
   authorizeRoles("ADMIN", "SECURITY_SUPERVISOR"),
   updateWatchlistValidator,
+  validate,
   async (req, res, next) => {
     try {
       const updated = await service.updateWatchlist(req.params.id, req.body);
@@ -167,7 +158,6 @@ router.patch(
   }
 );
 
-// Delete Watchlist Entry
 router.delete(
   "/watchlist/:id",
   authenticateJWT,
