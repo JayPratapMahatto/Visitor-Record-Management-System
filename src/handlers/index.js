@@ -7,6 +7,7 @@ import rolesRouter from "./roles.js";
 import userRolesRouter from "./userRoles.js";
 import visitorsRouter from "./visitors.js";
 import identityRoutes from "./identity.js";
+import visitsRouter from "./visits.js"; 
 
 const router = Router();
 
@@ -19,5 +20,6 @@ router.use("/departments", departmentRouter);
 router.use("/preapproved-requests", preapprovedRequestRouter);
 router.use("/visitors", visitorsRouter);
 router.use("/identity", identityRoutes);
+router.use("/visits", visitsRouter);
 
 export default router;
