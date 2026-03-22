@@ -1,49 +1,60 @@
-import { body } from "express-validator";
-import Gate from "../models/gates.js";
+import { body, param } from "express-validator";
 import validate from "../middlewares/data-validation-middleware.js";
 
 export const createGateValidator = [
   body("name")
-    .notEmpty()
-    .withMessage("Name is required")
+    .isString()
     .trim()
-    .custom(async (value) => {
-      const gate = await Gate.findOne({ name: value });
-      if (gate) {
-        throw new Error("Name must be unique");
-      }
-      return true;
-    }),
-  body("location").notEmpty().withMessage("Location is required").trim(),
-  body("description").optional().trim(),
+    .notEmpty()
+    .isLength({ max: 100 })
+    .withMessage("Name is required and must be at most 100 characters long."),
+  body("location")
+    .isString()
+    .trim()
+    .notEmpty()
+    .isLength({ max: 200 })
+    .withMessage(
+      "Location is required and must be at most 200 characters long."
+    ),
+  body("description")
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage("Description must be a string with max length 500."),
   body("isActive")
     .optional()
     .isBoolean()
-    .withMessage("Is active must be a boolean")
-    .default(true),
+    .withMessage("isActive must be a boolean."),
   validate,
 ];
 
 export const updateGateValidator = [
+  param("id").isMongoId().withMessage("Invalid gate id."),
   body("name")
     .optional()
+    .isString()
     .trim()
-    .custom(async (value, { req }) => {
-      const gate = await Gate.findOne({
-        name: value,
-        _id: { $ne: req.params.id },
-      });
-      if (gate) {
-        throw new Error("Name must be unique");
-      }
-      return true;
-    }),
-  body("location").optional().trim(),
-  body("description").optional().trim(),
+    .notEmpty()
+    .isLength({ max: 100 })
+    .withMessage("Name must be at most 100 characters long."),
+  body("location")
+    .optional()
+    .isString()
+    .trim()
+    .notEmpty()
+    .isLength({ max: 200 })
+    .withMessage("Location must be at most 200 characters long."),
+  body("description")
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage("Description must be a string with max length 500."),
   body("isActive")
     .optional()
     .isBoolean()
-    .withMessage("Is active must be a boolean")
-    .default(true),
+    .withMessage("isActive must be a boolean."),
   validate,
 ];
+

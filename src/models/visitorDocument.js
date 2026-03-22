@@ -1,5 +1,12 @@
 import { Schema, model } from "mongoose";
 
+export const DOCUMENT_TYPES = Object.freeze([
+  "CITIZENSHIP",
+  "DRIVING_LICENSE",
+  "PASSPORT",
+  "OTHER",
+]);
+
 const visitorDocumentSchema = new Schema(
   {
     visitor: {
@@ -7,30 +14,43 @@ const visitorDocumentSchema = new Schema(
       ref: "Visitor",
       required: true,
     },
-    document_type: {
+    documentType: {
       type: String,
-      enum: ["CITIZENSHIP", "DRIVING_LICENSE", "PASSPORT", "OTHER"],
+      enum: DOCUMENT_TYPES,
       required: true,
     },
-    document_number: {
+    documentNumber: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 150,
     },
-    file_path: {
+    filePath: {
       type: String,
+      trim: true,
+      maxlength: 255,
     },
     verified: {
       type: Boolean,
       default: false,
     },
-    verified_at: Date,
-    verified_by: {
+    verifiedAt: {
+      type: Date,
+    },
+    verifiedBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-export default model("VisitorDocument", visitorDocumentSchema);
+visitorDocumentSchema.index({ visitor: 1, documentType: 1 });
+visitorDocumentSchema.index({ documentNumber: 1 });
+
+const VisitorDocument = model("VisitorDocument", visitorDocumentSchema);
+
+export default VisitorDocument;
+

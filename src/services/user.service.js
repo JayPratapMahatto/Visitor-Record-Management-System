@@ -1,85 +1,55 @@
-import mongoose from "mongoose";
-import User from "../models/user.js";
+import bcrypt from "bcryptjs";
+import User from "../models/users.js";
+import Role from "../models/roles.js";
 import UserRole from "../models/userRole.js";
-import Role from "../models/role.js";
-import { generateToken } from "../middlewares/auth.js";
 
+export const findUserByUsernameOrEmail = async (identifier) => {
+  const query = {
+    $or: [{ username: identifier.toLowerCase() }, { email: identifier.toLowerCase() }],
+  };
+
+  return User.findOne(query).populate("department");
+};
+
+export const verifyPassword = async (plainPassword, passwordHash) => {
+  return bcrypt.compare(plainPassword, passwordHash);
+};
+
+export const getUserRoles = async (userId) => {
+  const userRoles = await UserRole.find({ user: userId }).populate("role");
+  return userRoles.map((ur) => ur.role.code);
+};
 
 export const createUser = async (data) => {
-  const user = new User(data);
-  await user.save();
+  const { password, ...rest } = data;
+  const saltRounds = 12;
+  const passwordHash = await bcrypt.hash(password, saltRounds);
 
-  const visitorRole = await Role.findOne({ code: "VISITOR" });
-  if (visitorRole) {
-    const userRole = new UserRole({
-      user: user._id,
-      role: visitorRole._id,
-    });
-    await userRole.save();
-  }
+  const user = await User.create({
+    ...rest,
+    passwordHash,
+  });
 
-  const userObj = user.toObject();
-  delete userObj.password;
-
-  return userObj;
-};
-
-export const getUserById = async (id) => {
-  const user = await User.findById(id)
-    .select("-password")
-    .populate("department", "name_en name_np");
-  if (!user) return null;
-
-  const userRoles = await UserRole.find({ user: id }).populate("role", "name code");
-  const roles = userRoles.map((ur) => ur.role);
-
-  const userObj = user.toObject();
-  userObj.roles = roles;
-  return userObj;
-};
-
-
-export const getAllUsers = async () => {
-  const users = await User.find().select("-password").populate("department", "name_en name_np");
-
-  const usersWithRoles = await Promise.all(
-    users.map(async (user) => {
-      const userRoles = await UserRole.find({ user: user._id }).populate("role", "name code");
-      const roles = userRoles.map((ur) => ur.role);
-      const userObj = user.toObject();
-      userObj.roles = roles;
-      return userObj;
-    })
-  );
-
-  return usersWithRoles;
-};
-
-
-export const deleteUserById = async (id) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new Error("Invalid user ID");
-  }
-
-  const user = await User.findByIdAndDelete(id);
   return user;
 };
 
-export const loginUser = async (email, password) => {
-  const user = await User.findOne({ email }).populate("department", "name_en name_np");
-  if (!user) return null;
+export const assignRolesToUser = async (userId, roleCodes = []) => {
+  if (!roleCodes.length) return [];
 
-  const isMatch = await user.comparePassword(password);
-  if (!isMatch) return null;
+  const roles = await Role.find({ code: { $in: roleCodes } });
+  const roleMap = new Map(roles.map((r) => [r.code, r]));
 
-  const userRoles = await UserRole.find({ user: user._id }).populate("role", "name code");
-  const roles = userRoles.map((ur) => ur.role);
+  const docsToInsert = roleCodes
+    .filter((code) => roleMap.has(code))
+    .map((code) => ({
+      user: userId,
+      role: roleMap.get(code)._id,
+    }));
 
-  const userObj = user.toObject();
-  userObj.roles = roles;
+  if (!docsToInsert.length) return [];
 
-  
-  const token = generateToken(userObj);
+  await UserRole.insertMany(docsToInsert, { ordered: false });
 
-  return { ...userObj, token };
+  return getUserRoles(userId);
 };
+

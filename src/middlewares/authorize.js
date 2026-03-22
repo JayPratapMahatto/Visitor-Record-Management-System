@@ -1,25 +1,29 @@
-export const authorizeRoles = (...allowedRoles) => {
-  return (req, res, next) => {
-    if (!req.user || !req.user.roles) {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied",
+const authorize =
+  (...allowedRoles) =>
+  (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        status: "error",
+        message: "Authentication required",
       });
     }
 
-    const userRoleCodes = req.user.roles.map((r) => r.code);
+    if (!allowedRoles || allowedRoles.length === 0) {
+      return next();
+    }
 
-    const hasPermission = allowedRoles.some((role) =>
-      userRoleCodes.includes(role)
-    );
+    const userRoles = req.user.roles || [];
+    const isAllowed = userRoles.some((role) => allowedRoles.includes(role));
 
-    if (!hasPermission) {
+    if (!isAllowed) {
       return res.status(403).json({
-        success: false,
+        status: "error",
         message: "You do not have permission to perform this action",
       });
     }
 
-    next();
+    return next();
   };
-};
+
+export default authorize;
+

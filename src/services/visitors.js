@@ -1,30 +1,54 @@
-import NotFoundError from "../errors/not-found-error.js";
 import Visitor from "../models/visitors.js";
+import NotFoundError from "../errors/not-found-error.js";
 
-export const createVisitor = async (visitorData) => {
-  const visitor = await Visitor.create(visitorData);
+export const createVisitor = async (data) => {
+  const visitor = await Visitor.create(data);
   return visitor;
 };
 
-export const findAllVisitor = async (query) => {
-  const { page = 1, limit = 10, sortBy = "createdAt", sortOrder = -1 } = query;
+export const findAllVisitors = async (query) => {
+  const {
+    page = 1,
+    limit = 10,
+    sortBy = "createdAt",
+    sortOrder = -1,
+    search,
+    visitorType,
+    phone,
+  } = query;
 
-  if (query.search) {
-    query.$or = [
-      { first_name: { $regex: query.search, $options: "i" } },
-      { last_name: { $regex: query.search, $options: "i" } },
-      { address: { $regex: query.search, $options: "i" } },
-      { visitor_type: { $regex: query.search, $options: "i" } },
-      { phone: { $regex: query.search, $options: "i" } },
+  const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
+  const limitNumber = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 100);
+  const sortOrderNumber = Number(sortOrder) === 1 ? 1 : -1;
+
+  const allowedSortFields = ["createdAt", "updatedAt", "firstName", "lastName"];
+  const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
+
+  const filters = {};
+
+  if (visitorType) {
+    filters.visitorType = visitorType;
+  }
+
+  if (phone) {
+    filters.phone = phone;
+  }
+
+  if (search) {
+    const regex = new RegExp(search, "i");
+    filters.$or = [
+      { firstName: { $regex: regex } },
+      { lastName: { $regex: regex } },
+      { address: { $regex: regex } },
     ];
   }
 
-  const paginatedResult = await Visitor.find(query)
-    .skip((page - 1) * limit)
-    .limit(limit)
-    .sort({ [sortBy]: sortOrder });
+  const visitors = await Visitor.find(filters)
+    .skip((pageNumber - 1) * limitNumber)
+    .limit(limitNumber)
+    .sort({ [sortField]: sortOrderNumber });
 
-  return paginatedResult;
+  return visitors;
 };
 
 export const findVisitorById = async (id) => {
@@ -35,9 +59,8 @@ export const findVisitorById = async (id) => {
   return visitor;
 };
 
-export const updateVisitor = async (id, gateData) => {
-  const visitor = await Visitor.findByIdAndUpdate(id, gateData, { new: true });
-
+export const updateVisitor = async (id, data) => {
+  const visitor = await Visitor.findByIdAndUpdate(id, data, { new: true });
   if (!visitor) {
     throw new NotFoundError("Visitor not found");
   }
@@ -51,3 +74,4 @@ export const deleteVisitor = async (id) => {
   }
   return visitor;
 };
+

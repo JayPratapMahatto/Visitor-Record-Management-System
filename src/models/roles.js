@@ -6,13 +6,14 @@ const roleSchema = new Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 100,
     },
     code: {
       type: String,
       required: true,
-      unique: true,
-      uppercase: true,
       trim: true,
+      maxlength: 50,
+      unique: true,
     },
     description: {
       type: String,
@@ -25,4 +26,5 @@ const roleSchema = new Schema(
 );
 
 const Role = model("Role", roleSchema);
+
 export default Role;

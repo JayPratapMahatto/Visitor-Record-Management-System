@@ -7,18 +7,42 @@ export const createGate = async (gateData) => {
 };
 
 export const findAllGates = async (query) => {
-  const { page = 1, limit = 10, sortBy = "createdAt", sortOrder = -1 } = query;
-  if (query.search) {
-    query.$or = [
-      { name: { $regex: query.search, $options: "i" } },
-      { location: { $regex: query.search, $options: "i" } },
-      { description: { $regex: query.search, $options: "i" } },
+  const {
+    page = 1,
+    limit = 10,
+    sortBy = "createdAt",
+    sortOrder = -1,
+    search,
+    isActive,
+  } = query;
+
+  const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
+  const limitNumber = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 100);
+  const sortOrderNumber = Number(sortOrder) === 1 ? 1 : -1;
+
+  const allowedSortFields = ["createdAt", "updatedAt", "name", "location"];
+  const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
+
+  const filters = {};
+
+  if (typeof isActive !== "undefined") {
+    if (isActive === "true" || isActive === true) filters.isActive = true;
+    if (isActive === "false" || isActive === false) filters.isActive = false;
+  }
+
+  if (search) {
+    filters.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { location: { $regex: search, $options: "i" } },
+      { description: { $regex: search, $options: "i" } },
     ];
   }
-  const paginatedResult = await Gate.find(query)
-    .skip((page - 1) * limit)
-    .limit(limit)
-    .sort({ [sortBy]: sortOrder });
+
+  const paginatedResult = await Gate.find(filters)
+    .skip((pageNumber - 1) * limitNumber)
+    .limit(limitNumber)
+    .sort({ [sortField]: sortOrderNumber });
+
   return paginatedResult;
 };
 

@@ -1,30 +1,42 @@
 import { Schema, model } from "mongoose";
 
-const watchlistSchema = new Schema(
+const watchlistEntrySchema = new Schema(
   {
-    full_name: {
+    fullName: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 200,
     },
-    citizenship_no: {
+    citizenshipNo: {
       type: String,
-      required: true,
       trim: true,
+      maxlength: 100,
     },
     reason: {
       type: String,
+      trim: true,
     },
-    is_active: {
+    isActive: {
       type: Boolean,
       default: true,
     },
-    created_by: {
+    createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
+      required: true,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-export default model("WatchlistEntry", watchlistSchema);
+watchlistEntrySchema.index({ fullName: 1 });
+watchlistEntrySchema.index({ citizenshipNo: 1 });
+watchlistEntrySchema.index({ isActive: 1 });
+
+const WatchlistEntry = model("WatchlistEntry", watchlistEntrySchema);
+
+export default WatchlistEntry;
+

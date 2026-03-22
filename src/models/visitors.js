@@ -1,32 +1,43 @@
 import { Schema, model } from "mongoose";
 
+export const VISITOR_TYPES = Object.freeze([
+  "CITIZEN",
+  "VENDOR",
+  "CONTRACTOR",
+  "NGO",
+  "POLICE",
+  "OTHER",
+]);
+
 const visitorSchema = new Schema(
   {
-    first_name: {
+    firstName: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 100,
     },
-    last_name: {
+    lastName: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 100,
     },
     address: {
       type: String,
-      required: true,
       trim: true,
     },
     phone: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 30,
     },
-    visitor_type: {
+    visitorType: {
       type: String,
-      enum: ["CITIZEN", "VENDOR", "CONTRACTOR", "NGO", "POLICE", "OTHER"],
+      enum: VISITOR_TYPES,
       required: true,
-      trim: true,
+      default: "CITIZEN",
     },
   },
   {
@@ -34,6 +45,10 @@ const visitorSchema = new Schema(
   }
 );
 
+visitorSchema.index({ phone: 1 });
+visitorSchema.index({ lastName: 1, firstName: 1 });
+
 const Visitor = model("Visitor", visitorSchema);
 
 export default Visitor;
+

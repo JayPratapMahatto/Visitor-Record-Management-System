@@ -1,3 +1,4 @@
+import rateLimit from "express-rate-limit";
 import {
   RATE_LIMIT_WINDOW_MS,
   RATE_LIMIT_MAX,
@@ -23,3 +24,6 @@ export const authRateLimitOptions = {
     message: "Too many requests, try again later.",
   },
 };
+
+export const generalLimiter = rateLimit(rateLimitOptions);
+export const authLimiter = rateLimit(authRateLimitOptions);

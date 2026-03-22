@@ -1,43 +1,41 @@
 import jwt from "jsonwebtoken";
-import User from "../models/user.js";
-import UserRole from "../models/userRole.js";
+import { JWT_SECRET } from "../constants/env.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
-
-
-export const authenticateJWT = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ success: false, message: "Unauthorized" });
-  }
-
-  const token = authHeader.split(" ")[1];
-
+const auth = (req, res, next) => {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(decoded.id).select("-password");
+    const authHeader = req.headers.authorization;
+    let token = null;
 
-    if (!user) {
-      return res.status(401).json({ success: false, message: "User not found" });
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.substring(7);
+    } else if (req.cookies && req.cookies.accessToken) {
+      token = req.cookies.accessToken;
     }
 
+    if (!token) {
+      return res.status(401).json({
+        status: "error",
+        message: "Authentication required",
+      });
+    }
 
-    const userRoles = await UserRole.find({ user: user._id }).populate("role", "name code");
-    user.roles = userRoles.map((ur) => ur.role);
-    req.user = user;
+    const payload = jwt.verify(token, JWT_SECRET);
 
-    next();
-  } catch (err) {
-    return res.status(401).json({ success: false, message: "Invalid token" });
+    req.user = {
+      id: payload.sub,
+      roles: payload.roles || [],
+      departmentId: payload.departmentId || null,
+      username: payload.username,
+    };
+
+    return next();
+  } catch (error) {
+    return res.status(401).json({
+      status: "error",
+      message: "Invalid or expired token",
+    });
   }
 };
 
+export default auth;
 
-export const generateToken = (user) => {
-  return jwt.sign(
-    { id: user._id, email: user.email },
-    JWT_SECRET,
-    { expiresIn: "1d" } 
-  );
-};

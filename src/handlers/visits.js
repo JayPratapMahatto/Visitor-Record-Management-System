@@ -1,99 +1,126 @@
 import { Router } from "express";
-import { authenticateJWT } from "../middlewares/auth.js";
-import { authorizeRoles } from "../middlewares/authorize.js";
-import { validate } from "../middlewares/validate.js";
-
+import auth from "../middlewares/auth.js";
+import authorize from "../middlewares/authorize.js";
+import {
+  listVisitsValidator,
+  createVisitValidator,
+  updateVisitValidator,
+  visitIdParamValidator,
+} from "../validators/visits.js";
 import {
   createVisit,
+  findAllVisits,
+  findVisitById,
+  updateVisit,
   checkInVisit,
   checkOutVisit,
-  getActiveVisits,
-  getAllVisits,
-} from "../services/visit.service.js";
-
-import {
-  createVisitValidator,
-  checkInValidator,
-  checkOutValidator,
-} from "../validators/visit.js";
+  getVisitSummaryStats,
+} from "../services/visits.js";
 
 const router = Router();
 
+router.use(auth);
+
+router.get(
+  "/",
+  authorize("ADMIN", "GATE_OPERATOR"),
+  listVisitsValidator,
+  async (req, res, next) => {
+    try {
+      const visits = await findAllVisits(req.query);
+      res.status(200).json(visits);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
 router.post(
   "/",
-  authenticateJWT,
-  authorizeRoles("GATE_OPERATOR", "ADMIN"),
+  authorize("ADMIN", "GATE_OPERATOR"),
   createVisitValidator,
-  validate,
   async (req, res, next) => {
     try {
-      const visit = await createVisit(req.body, req.user._id);
-      res.status(201).json({ success: true, data: visit });
-    } catch (err) {
-      next(err);
+      const payload = {
+        ...req.body,
+        createdBy: req.user.id,
+      };
+      const visit = await createVisit(payload);
+      res.status(201).json(visit);
+    } catch (error) {
+      next(error);
     }
   }
 );
 
 router.get(
-  "/",
-  authenticateJWT,
-  authorizeRoles("ADMIN", "SECURITY_SUPERVISOR"),
+  "/summary",
+  authorize("ADMIN"),
   async (req, res, next) => {
     try {
-      const data = await getAllVisits();
-      res.json({ success: true, data });
-    } catch (err) {
-      next(err);
+      const summary = await getVisitSummaryStats();
+      res.status(200).json(summary);
+    } catch (error) {
+      next(error);
     }
   }
 );
 
 router.get(
-  "/active",
-  authenticateJWT,
-  authorizeRoles("ADMIN", "SECURITY_SUPERVISOR"),
+  "/:id",
+  authorize("ADMIN", "GATE_OPERATOR"),
+  visitIdParamValidator,
   async (req, res, next) => {
     try {
-      const data = await getActiveVisits();
-      res.json({ success: true, data });
-    } catch (err) {
-      next(err);
+      const visit = await findVisitById(req.params.id);
+      res.status(200).json(visit);
+    } catch (error) {
+      next(error);
     }
   }
 );
 
 router.patch(
+  "/:id",
+  authorize("ADMIN", "GATE_OPERATOR"),
+  updateVisitValidator,
+  async (req, res, next) => {
+    try {
+      const visit = await updateVisit(req.params.id, req.body);
+      res.status(200).json(visit);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.post(
   "/:id/check-in",
-  authenticateJWT,
-  authorizeRoles("GATE_OPERATOR"),
-  checkInValidator,
-  validate,
+  authorize("ADMIN", "GATE_OPERATOR"),
+  visitIdParamValidator,
   async (req, res, next) => {
     try {
-      const visit = await checkInVisit(req.params.id, req.user._id);
-      res.json({ success: true, data: visit });
-    } catch (err) {
-      next(err);
+      const visit = await checkInVisit(req.params.id, req.user.id);
+      res.status(200).json(visit);
+    } catch (error) {
+      next(error);
     }
   }
 );
 
-
-router.patch(
+router.post(
   "/:id/check-out",
-  authenticateJWT,
-  authorizeRoles("GATE_OPERATOR"),
-  checkOutValidator,
-  validate,
+  authorize("ADMIN", "GATE_OPERATOR"),
+  visitIdParamValidator,
   async (req, res, next) => {
     try {
-      const visit = await checkOutVisit(req.params.id, req.user._id);
-      res.json({ success: true, data: visit });
-    } catch (err) {
-      next(err);
+      const visit = await checkOutVisit(req.params.id, req.user.id);
+      res.status(200).json(visit);
+    } catch (error) {
+      next(error);
     }
   }
 );
 
 export default router;
+

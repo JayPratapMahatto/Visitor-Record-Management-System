@@ -14,12 +14,13 @@ const userRoleSchema = new Schema(
     },
   },
   {
-    timestamps: true,
+    timestamps: { createdAt: true, updatedAt: false },
   }
 );
-
 
 userRoleSchema.index({ user: 1, role: 1 }, { unique: true });
 
 const UserRole = model("UserRole", userRoleSchema);
+
 export default UserRole;
+

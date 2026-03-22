@@ -2,34 +2,38 @@ import { Schema, model } from "mongoose";
 
 const departmentSchema = new Schema(
   {
-    name_en: {
+    nameEn: {
       type: String,
       required: true,
       trim: true,
-      unique: true,
+      maxlength: 150,
     },
-    name_np: {
+    nameNp: {
       type: String,
       trim: true,
+      maxlength: 150,
     },
     code: {
       type: String,
+      required: true,
       trim: true,
+      maxlength: 50,
+      unique: true,
     },
     description: {
       type: String,
       trim: true,
     },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
   },
   {
-    timestamps: true, 
+    timestamps: true,
   }
 );
+
+departmentSchema.index({ code: 1 }, { unique: true });
+departmentSchema.index({ nameEn: 1 });
 
 const Department = model("Department", departmentSchema);
 
 export default Department;
+

@@ -1,49 +1,82 @@
-import mongoose from "mongoose";
+import { Schema, model } from "mongoose";
 
-const preapprovedRequestSchema = new mongoose.Schema(
+export const APPROVAL_STATUSES = Object.freeze([
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "CANCELLED",
+]);
+
+const preapprovedRequestSchema = new Schema(
   {
     visitor: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId,
       ref: "Visitor",
       required: true,
     },
     department: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId,
       ref: "Department",
       required: true,
     },
-    purpose: {
-      type: String,
+    officer: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
       required: true,
+    },
+    purposeOfVisit: {
+      type: String,
+      trim: true,
+    },
+    requestedDate: {
+      type: Date,
+      required: true,
+    },
+    timeFrom: {
+      type: String,
+    },
+    timeTo: {
+      type: String,
     },
     status: {
       type: String,
-      enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED"],
+      enum: APPROVAL_STATUSES,
       default: "PENDING",
     },
     remarks: {
       type: String,
+      trim: true,
     },
-    validFrom: {
-      type: Date,
-      required: true,
-    },
-    validTo: {
-      type: Date,
-      required: true,
-    },
-    
     createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    approvedBy: {
+      type: Schema.Types.ObjectId,
       ref: "User",
     },
-   
-    updatedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+    approvedAt: {
+      type: Date,
+    },
+    rejectedReason: {
+      type: String,
+      trim: true,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-export default mongoose.model("PreapprovedRequest", preapprovedRequestSchema);
+preapprovedRequestSchema.index({ visitor: 1, requestedDate: 1 });
+preapprovedRequestSchema.index({ department: 1, requestedDate: 1 });
+preapprovedRequestSchema.index({ status: 1, requestedDate: -1 });
+
+const PreapprovedRequest = model(
+  "PreapprovedRequest",
+  preapprovedRequestSchema
+);
+
+export default PreapprovedRequest;
+
